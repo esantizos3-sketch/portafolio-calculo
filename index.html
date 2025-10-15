@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculus Hub — Buscador de temas</title>
+  <style>
+    :root{
+      --bg: #f7fafc; /* gris muy claro */
+      --card: #ffffff;
+      --text: #0f172a; /* slate-900 */
+      --muted: #475569; /* slate-600 */
+      --border: #e2e8f0; /* slate-200 */
+      --accent: #111827; /* gris oscuro */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:linear-gradient(#f9fafb,#fff);} 
+    .container{max-width:1120px;margin-inline:auto;padding:24px}
+    header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-top:24px;padding-bottom:8px}
+    h1{margin:0;font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--text)}
+    .subtitle{margin-top:4px;color:var(--muted);font-size:14px}
+    .team{color:var(--muted);text-align:right;font-size:14px}
+    .team .label{font-weight:600;color:#64748b}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px rgba(2,8,23,.04);padding:16px}
+    form.search{display:flex;gap:8px}
+    .input{flex:1;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:16px;color:var(--text)}
+    .input:focus{outline:3px solid #cbd5e1}
+    .btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+    .btn:hover{filter:brightness(.95)}
+
+    .result{margin-top:16px;display:none}
+    .box{border:1px solid var(--border);border-radius:16px;padding:16px;background:#fff}
+    .box h2{margin:0 0 6px 0;font-size:20px}
+    .box h3{margin:12px 0 4px 0;font-size:15px}
+    .muted{color:var(--muted)}
+
+    .flipbook{margin-top:16px;border:1px solid var(--border);border-radius:16px;overflow:hidden;display:none}
+    .flipbook__head{padding:10px 14px;border-bottom:1px solid var(--border);background:#f8fafc;color:#334155;font-size:14px}
+    .flipbook__body{aspect-ratio:16/9;width:100%}
+    .flipbook__body iframe{width:100%;height:100%;border:0}
+
+    .empty{margin-top:16px;border:1px dashed var(--border);border-radius:16px;padding:16px;text-align:center;color:#64748b;display:none}
+    footer{padding:24px 0 32px 0;text-align:center;color:#94a3b8;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📘 Calculus Hub</h1>
+        <p class="subtitle">Buscá temas de cálculo y mirá su definición, ejemplo y un flipbook interactivo.</p>
+      </div>
+      <div class="team">
+        <div class="label">Proyecto de:</div>
+        <!-- Cambiá estos nombres -->
+        <div>👤 Ernesto Emanuél Santizo Santizo 1990-24-1077</div>
+        <div>👤 José Daniel Gonzáles Monroy 5390-24-19904</div>
+      </div>
+    </header>
+
+    <main>
+      <div class="card">
+        <form class="search" id="search-form">
+          <input id="q" class="input" placeholder="Ej: Técnicas de integración" autocomplete="off" />
+          <button class="btn" type="submit">Buscar</button>
+        </form>
+
+        <!-- Estado vacío / chiste -->
+        <div id="empty" class="empty"></div>
+
+        <!-- Resultado principal -->
+        <section id="result" class="result">
+          <div class="box">
+            <h2 id="res-title">—</h2>
+            <div class="muted" style="font-size:13px" id="res-slug"></div>
+            <h3>Definición</h3>
+            <p id="res-def">—</p>
+            <h3>Ejemplo</h3>
+            <p id="res-ex">—</p>
+          </div>
+        </section>
+
+        <!-- Flipbook embebido -->
+        <section id="flipbook" class="flipbook">
+          <div class="flipbook__head" id="flip-head">Flipbook</div>
+          <div class="flipbook__body">
+            <!-- Cambiá la ruta si usás FlipHTML5 (URL pública) -->
+            <iframe id="flip-iframe" src="about:blank" title="Flipbook"></iframe>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>Hecho con ❤️ para aprender cálculo.</footer>
+  </div>
+
+  <script>
+    // Mini base de conocimiento (podés empezar pequeño e ir agregando)
+    const TOPICS = [
+      {
+        id: "integracion-tecnicas",
+        title: "Técnicas de integración",
+        slug: "tecnicas-integracion", // carpeta de flipbook en /flipbooks/<slug>/index.html
+        definition:
+          "Conjunto de métodos para resolver integrales: sustitución, por partes, fracciones parciales, trigonométricas, etc.",
+        example:
+          "Por partes: ∫ x·e^x dx = x·e^x − ∫ e^x dx = x·e^x − e^x + C.",
+        keywords: ["integracion","integración","tecnicas","técnicas","integrales","por partes","sustitucion","sustitución"],
+      },
+      {
+        id: "integracion-por-partes",
+        title: "Integración por partes",
+        slug: "integracion-por-partes",
+        definition:
+          "Basada en ∫ u dv = u·v − ∫ v du. Útil cuando el producto de funciones simplifica la integral.",
+        example:
+          "Ej.: ∫ x·ln x dx → u=ln x, dv=x dx ⇒ (x^2/2)·ln x − ∫ (x^2/2)(1/x) dx.",
+        keywords: ["por partes","integracion","integración","uv","tecnicas","técnicas"],
+      },
+    ];
+
+    const FUNNY = [
+      "Ups… ese tema está de vacaciones. ¿Probamos con otro?",
+      "No encontré nada. Pero te invito un integralito ☕.",
+      "La NASA llamó: tampoco lo tienen en sus registros 🚀.",
+      "Error 404: tema no encontrado (pero sí ganas de estudiar).",
+      "Mmm… eso suena inventado. Intentá con un término de cálculo 😅.",
+    ];
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    const $form = $('#search-form');
+    const $q = $('#q');
+    const $empty = $('#empty');
+    const $result = $('#result');
+    const $flip = $('#flipbook');
+    const $flipIframe = $('#flip-iframe');
+
+    const $title = $('#res-title');
+    const $slug = $('#res-slug');
+    const $def = $('#res-def');
+    const $ex = $('#res-ex');
+
+    function normalize(s){
+      return s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu,'')
+        .trim();
+    }
+
+    function search(q){
+      if(!q) return null;
+      const nq = normalize(q);
+      for(const t of TOPICS){
+        const hay = normalize([t.title, t.definition, t.example, ...(t.keywords||[])].join(' '));
+        if(hay.includes(nq)) return t;
+      }
+      return null;
+    }
+
+    function showEmpty(msg){
+      $empty.textContent = msg;
+      $empty.style.display = 'block';
+      $result.style.display = 'none';
+      $flip.style.display = 'none';
+      $flipIframe.src = 'about:blank';
+    }
+
+    function showResult(t){
+      $title.textContent = t.title;
+      $slug.textContent = `slug: ${t.slug}`;
+      $def.textContent = t.definition;
+      $ex.textContent = t.example;
+      $result.style.display = 'block';
+
+      // Cargar flipbook embebido (self-hosted por defecto)
+      // Estructura esperada: /flipbooks/<slug>/index.html en tu hosting
+      $flipIframe.src = `/flipbooks/${t.slug}/index.html`;
+      $('#flip-head').textContent = `Flipbook: ${t.title}`;
+      $flip.style.display = 'block';
+
+      $empty.style.display = 'none';
+    }
+
+    $form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const q = $q.value;
+      if(!q.trim()){
+        showEmpty('Escribí un tema de cálculo para empezar ✍️');
+        return;
+      }
+      const found = search(q);
+      if(found) showResult(found);
+      else showEmpty(FUNNY[Math.floor(Math.random()*FUNNY.length)] + `\n(No hay resultados para "${q}")`);
+    });
+
+    // Estado inicial (mensaje suave)
+    showEmpty('Escribí un tema de cálculo para empezar ✍️');
+  </script>
+</body>
+</html>
