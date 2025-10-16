@@ -6,45 +6,94 @@
   <title>Calculus Hub — Buscador de temas</title>
   <style>
     :root{
-      --bg: #f7fafc; /* gris muy claro */
-      --card: #ffffff;
-      --text: #0f172a; /* slate-900 */
-      --muted: #475569; /* slate-600 */
-      --border: #e2e8f0; /* slate-200 */
-      --accent: #111827; /* gris oscuro */
+      --bg: #0b1220;
+      --card: #0f172aee;
+      --text: #e5e7eb;
+      --muted: #93a2b2;
+      --border: #1f2a44;
+      --accent: #38bdf8;
+      --t1: #0ea5e95e;
+      --t2: #22c55e3d;
+      --t3: #ffffff08;
+      --overscan: 16px;        /* <-- margen extra para cubrir cortes */
     }
     *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:linear-gradient(#f9fafb,#fff);} 
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 10% -10%, #10203b 0%, #0b1220 50%, #0a0f1b 100%);
+      overflow-x:hidden;
+    }
+
+    /* Fondo: overscan y capa fija */
+    .bg-wrap{
+      position:fixed;
+      inset: calc(var(--overscan) * -1);
+      z-index:-1;
+      pointer-events:none;
+      overflow:hidden;
+      transform:translateZ(0);
+    }
+    canvas#calc-particles{
+      display:block;
+      width:100%;
+      height:100%;
+      filter:contrast(1.05) saturate(1.05);
+    }
+    .bg-vignette{
+      position:fixed;
+      inset: calc(var(--overscan) * -1);
+      z-index:-1; pointer-events:none;
+      background:
+        radial-gradient(1000px 600px at 80% 10%, var(--t1), transparent 60%),
+        radial-gradient(900px 600px at 20% 90%, var(--t2), transparent 60%),
+        radial-gradient(1600px 900px at 50% 30%, var(--t3), transparent 60%);
+      mix-blend-mode:screen;
+      transform:translateZ(0);
+    }
+
     .container{max-width:1120px;margin-inline:auto;padding:24px}
     header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-top:24px;padding-bottom:8px}
-    h1{margin:0;font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--text)}
+    h1{margin:0;font-size:clamp(24px,3vw,32px);font-weight:800}
     .subtitle{margin-top:4px;color:var(--muted);font-size:14px}
     .team{color:var(--muted);text-align:right;font-size:14px}
-    .team .label{font-weight:600;color:#64748b}
+    .team .label{font-weight:600;color:#a7b4c3}
 
-    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 18px rgba(2,8,23,.04);padding:16px}
+    .card{
+      background:var(--card); border:1px solid var(--border);
+      border-radius:16px; box-shadow:0 10px 30px rgba(2,8,23,.35);
+      padding:16px; backdrop-filter: blur(6px);
+    }
     form.search{display:flex;gap:8px}
-    .input{flex:1;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:16px;color:var(--text)}
-    .input:focus{outline:3px solid #cbd5e1}
-    .btn{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
-    .btn:hover{filter:brightness(.95)}
+    .input{flex:1;border:1px solid var(--border);background:#0b1220aa;color:var(--text);
+      border-radius:12px;padding:12px 14px;font-size:16px}
+    .input:focus{outline:3px solid #1f365f}
+    .btn{border:0;background:var(--accent);color:#06233a;border-radius:12px;
+      padding:12px 16px;font-weight:800;cursor:pointer}
+    .btn:hover{filter:brightness(1.05)}
 
     .result{margin-top:16px;display:none}
-    .box{border:1px solid var(--border);border-radius:16px;padding:16px;background:#fff}
+    .box{border:1px solid var(--border);border-radius:16px;padding:16px;background:#0b1220b5}
     .box h2{margin:0 0 6px 0;font-size:20px}
     .box h3{margin:12px 0 4px 0;font-size:15px}
     .muted{color:var(--muted)}
 
-    .flipbook{margin-top:16px;border:1px solid var(--border);border-radius:16px;overflow:hidden;display:none}
-    .flipbook__head{padding:10px 14px;border-bottom:1px solid var(--border);background:#f8fafc;color:#334155;font-size:14px}
+    .flipbook{margin-top:16px;border:1px solid var(--border);border-radius:16px;overflow:hidden;display:none;background:#06101f}
+    .flipbook__head{padding:10px 14px;border-bottom:1px solid var(--border);background:#0b162a;color:#c8d3df;font-size:14px}
     .flipbook__body{aspect-ratio:16/9;width:100%}
-    .flipbook__body iframe{width:100%;height:100%;border:0}
+    .flipbook__body iframe{width:100%;height:100%;border:0;background:#000}
 
-    .empty{margin-top:16px;border:1px dashed var(--border);border-radius:16px;padding:16px;text-align:center;color:#64748b;display:none}
-    footer{padding:24px 0 32px 0;text-align:center;color:#94a3b8;font-size:12px}
+    .empty{margin-top:16px;border:1px dashed var(--border);border-radius:16px;padding:16px;text-align:center;color:#a8bacb;display:none;background:#0b1220a8}
+    footer{padding:24px 0 32px 0;text-align:center;color:#8aa0b5;font-size:12px}
   </style>
 </head>
 <body>
+  <!-- Fondo -->
+  <div class="bg-wrap"><canvas id="calc-particles"></canvas></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
   <div class="container">
     <header>
       <div>
@@ -53,7 +102,6 @@
       </div>
       <div class="team">
         <div class="label">Proyecto de:</div>
-        <!-- Cambiá estos nombres -->
         <div>👤 Ernesto Emanuél Santizo Santizo 1990-24-1077</div>
         <div>👤 José Daniel Gonzáles Monroy 5390-24-19904</div>
       </div>
@@ -66,14 +114,11 @@
           <button class="btn" type="submit">Buscar</button>
         </form>
 
-        <!-- Estado vacío / chiste -->
         <div id="empty" class="empty"></div>
 
-        <!-- Resultado principal -->
         <section id="result" class="result">
           <div class="box">
             <h2 id="res-title">—</h2>
-            <div class="muted" style="font-size:13px" id="res-slug"></div>
             <h3>Definición</h3>
             <p id="res-def">—</p>
             <h3>Ejemplo</h3>
@@ -81,11 +126,9 @@
           </div>
         </section>
 
-        <!-- Flipbook embebido -->
         <section id="flipbook" class="flipbook">
           <div class="flipbook__head" id="flip-head">Flipbook</div>
           <div class="flipbook__body">
-            <!-- Cambiá la ruta si usás FlipHTML5 (URL pública) -->
             <iframe id="flip-iframe" src="about:blank" title="Flipbook"></iframe>
           </div>
         </section>
@@ -96,12 +139,12 @@
   </div>
 
   <script>
-    // Mini base de conocimiento (podés empezar pequeño e ir agregando)
+    // ====== Datos ======
     const TOPICS = [
       {
         id: "integracion-tecnicas",
         title: "Técnicas de integración",
-        slug: "tecnicas-integracion", // carpeta de flipbook en /flipbooks/<slug>/index.html
+        slug: "tecnicas-integracion",
         definition:
           "Conjunto de métodos para resolver integrales: sustitución, por partes, fracciones parciales, trigonométricas, etc.",
         example:
@@ -120,6 +163,12 @@
       },
     ];
 
+    const THEMES = {
+      default: { accent:"#38bdf8", t1:"#0ea5e95e", t2:"#22c55e3d" },
+      "integracion-tecnicas": { accent:"#38bdf8", t1:"#38bdf85e", t2:"#22c55e33" },
+      "integracion-por-partes": { accent:"#a78bfa", t1:"#a78bfa4d", t2:"#22c55e26" },
+    };
+
     const FUNNY = [
       "Ups… ese tema está de vacaciones. ¿Probamos con otro?",
       "No encontré nada. Pero te invito un integralito ☕.",
@@ -128,28 +177,14 @@
       "Mmm… eso suena inventado. Intentá con un término de cálculo 😅.",
     ];
 
+    // ====== Util ======
     const $ = (sel) => document.querySelector(sel);
-    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-
-    const $form = $('#search-form');
-    const $q = $('#q');
-    const $empty = $('#empty');
-    const $result = $('#result');
-    const $flip = $('#flipbook');
+    const $form = $('#search-form'), $q = $('#q');
+    const $empty = $('#empty'), $result = $('#result'), $flip = $('#flipbook');
     const $flipIframe = $('#flip-iframe');
+    const $title = $('#res-title'), $def = $('#res-def'), $ex = $('#res-ex');
 
-    const $title = $('#res-title');
-    const $slug = $('#res-slug');
-    const $def = $('#res-def');
-    const $ex = $('#res-ex');
-
-    function normalize(s){
-      return s
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu,'')
-        .trim();
-    }
+    const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').trim();
 
     function search(q){
       if(!q) return null;
@@ -160,45 +195,153 @@
       }
       return null;
     }
-
+    function setTheme(key){
+      const t = THEMES[key] || THEMES.default;
+      const root = document.documentElement;
+      root.style.setProperty('--accent', t.accent);
+      root.style.setProperty('--t1', t.t1);
+      root.style.setProperty('--t2', t.t2);
+    }
     function showEmpty(msg){
       $empty.textContent = msg;
       $empty.style.display = 'block';
       $result.style.display = 'none';
       $flip.style.display = 'none';
       $flipIframe.src = 'about:blank';
+      setTheme('default');
+      if (window.__calcParticlesResize) requestAnimationFrame(window.__calcParticlesResize);
     }
-
     function showResult(t){
       $title.textContent = t.title;
-      $slug.textContent = `slug: ${t.slug}`;
-      $def.textContent = t.definition;
-      $ex.textContent = t.example;
+      $def.textContent   = t.definition;
+      $ex.textContent    = t.example;
       $result.style.display = 'block';
-
-      // Cargar flipbook embebido (self-hosted por defecto)
-      // Estructura esperada: /flipbooks/<slug>/index.html en tu hosting
       $flipIframe.src = `/flipbooks/${t.slug}/index.html`;
       $('#flip-head').textContent = `Flipbook: ${t.title}`;
       $flip.style.display = 'block';
-
       $empty.style.display = 'none';
+      setTheme(t.id);
+      if (window.__calcParticlesResize) requestAnimationFrame(window.__calcParticlesResize);
     }
 
     $form.addEventListener('submit', (e)=>{
       e.preventDefault();
       const q = $q.value;
-      if(!q.trim()){
-        showEmpty('Escribí un tema de cálculo para empezar ✍️');
-        return;
-      }
+      if(!q.trim()){ showEmpty('Escribí un tema de cálculo para empezar ✍️'); return; }
       const found = search(q);
       if(found) showResult(found);
       else showEmpty(FUNNY[Math.floor(Math.random()*FUNNY.length)] + `\n(No hay resultados para "${q}")`);
     });
-
-    // Estado inicial (mensaje suave)
     showEmpty('Escribí un tema de cálculo para empezar ✍️');
+
+    // ====== Partículas (con overscan y tamaño a viewport) ======
+    (function calcParticles(){
+      const canvas = document.getElementById('calc-particles');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      const OV = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--overscan')) || 16;
+
+      const GLYPHS = ['∫','Σ','π','∂','√','∞','lim','dx'];
+      const COLORS  = ['#38bdf8','#22c55e','#e879f9','#fbbf24','#f43f5e','#a78bfa','#34d399','#60a5fa'];
+
+      let CSSW=0, CSSH=0, W=0, H=0, symbols=[];
+      let mouse={x:0,y:0};
+
+      function resize(){
+        // tamaño = viewport + overscan a cada lado
+        CSSW = Math.max(1, window.innerWidth  + OV*2);
+        CSSH = Math.max(1, window.innerHeight + OV*2);
+        W = Math.round(CSSW * DPR);
+        H = Math.round(CSSH * DPR);
+        canvas.width = W; canvas.height = H;
+
+        // Escalar a DPR y desplazar origen a (-OV,-OV) en unidades CSS
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.scale(DPR, DPR);
+        ctx.translate(OV, OV);
+
+        spawn();
+      }
+
+      const rand = (a,b)=> a + Math.random()*(b-a);
+      const pick = (arr)=> arr[Math.floor(Math.random()*arr.length)];
+
+      function spawn(){
+        const count = Math.max(60, Math.min(120, Math.round((CSSW*CSSH)/20000)));
+        symbols = Array.from({length: count}, ()=> ({
+          g: pick(GLYPHS),
+          x: rand(-OV, CSSW-OV), y: rand(-OV, CSSH-OV),
+          z: rand(.6, 1.6),
+          vx: rand(-.25, .25), vy: rand(.15, .55),
+          r: rand(-.02, .02),
+          a: rand(0, Math.PI*2),
+          color: pick(COLORS)
+        }));
+      }
+
+      function step(){
+        // limpiar todo el lienzo con overscan
+        ctx.clearRect(-OV, -OV, CSSW, CSSH);
+
+        const parx = ((mouse.x+OV)/CSSW - .5) * 6;
+        const pary = ((mouse.y+OV)/CSSH - .5) * 6;
+
+        // líneas sutiles
+        ctx.save();
+        ctx.strokeStyle = '#93c5fd';
+        for(let i=0;i<symbols.length;i++){
+          for(let j=i+1;j<symbols.length;j++){
+            const a = symbols[i], b = symbols[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const dist = Math.hypot(dx,dy);
+            if(dist < 120){
+              ctx.globalAlpha = 0.12 * (1 - dist/120);
+              ctx.lineWidth = 0.6;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+
+        symbols.forEach(s=>{
+          s.x += s.vx + parx*0.01*s.z;
+          s.y += s.vy + pary*0.01*s.z;
+          s.a += s.r;
+
+          // wrap con overscan
+          if(s.x < -OV-30) s.x = CSSW-OV+30;
+          if(s.x > CSSW-OV+30) s.x = -OV-30;
+          if(s.y > CSSH-OV+30) { s.y = -OV-30; s.x = rand(-OV, CSSW-OV); }
+
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.a);
+          ctx.font = `${18*s.z + 8}px ui-sans-serif, system-ui`;
+          ctx.fillStyle = s.color;
+          ctx.globalAlpha = 0.78;
+          ctx.fillText(s.g, 0, 0);
+          ctx.restore();
+        });
+
+        requestAnimationFrame(step);
+      }
+
+      function onMouse(e){
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }
+
+      window.addEventListener('resize', resize, {passive:true});
+      window.addEventListener('orientationchange', resize, {passive:true});
+      window.addEventListener('mousemove', onMouse, {passive:true});
+      document.addEventListener('visibilitychange', ()=> { if(!document.hidden) resize(); });
+
+      resize();
+      requestAnimationFrame(step);
+
+      // re-resize para cambios de layout
+      window.__calcParticlesResize = () => { resize(); };
+    })();
   </script>
 </body>
 </html>
